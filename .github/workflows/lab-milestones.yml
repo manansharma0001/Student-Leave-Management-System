@@ -1,0 +1,33 @@
+name: Set up lab milestones
+on:
+  push:
+    paths:
+      - ".github/workflows/lab-milestones.yml"
+    branches: [main]
+permissions:
+  issues: write
+jobs:
+  schedule:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Group lab issues by delivery stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROJECT_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          ensure_milestone() {
+            title="$1"
+            due="$2"
+            shift 2
+            number=$(gh api "repos/$PROJECT_REPO/milestones?state=all" | jq -r --arg t "$title" '.[] | select(.title==$t) | .number')
+            if [ -z "$number" ]; then
+              number=$(gh api --method POST "repos/$PROJECT_REPO/milestones" -f title="$title" -f due_on="$due" --jq .number)
+            fi
+            for issue in "$@"; do
+              gh api --method PATCH "repos/$PROJECT_REPO/issues/$issue" -F milestone="$number" --silent
+            done
+          }
+          ensure_milestone "Student submission" 2026-12-14T23:59:00Z 1 2 3
+          ensure_milestone "Faculty review" 2026-12-15T23:59:00Z 4 5 6
+          ensure_milestone "Lifecycle verification" 2026-12-17T23:59:00Z 7
