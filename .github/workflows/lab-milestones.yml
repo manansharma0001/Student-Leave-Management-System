@@ -1,5 +1,6 @@
 name: Set up lab milestones
 on:
+  workflow_dispatch:
   push:
     paths:
       - ".github/workflows/lab-milestones.yml"
