@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student leave requests</title>
+<style>
+body{font:1.1rem/1.5 system-ui;max-width:38rem;margin:2rem auto;padding:0 1rem;color:#142f36}
+label{display:block;margin:1rem 0} input,select,textarea,button{display:block;font:inherit;padding:.45rem}
+button{background:#174d55;color:white;border:0;border-radius:.3rem}
+</style>
+<main><h1>Student leave requests</h1><p>Use sample details. This demo keeps requests until the page closes or reloads.</p>
+<form id="request"><label>Leave type<select name="kind"><option>Personal</option><option>Academic</option></select></label>
+<label>Start date<input name="start" type="date" required></label><label>End date<input name="end" type="date" required></label>
+<label>Reason<textarea name="reason" required></textarea></label><button>Submit request</button></form>
+<p role="status" id="status"></p><h2>Request history</h2><ol id="history"></ol></main>
+<script>
+const form = document.querySelector('form');
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const {start, end, reason, kind} = form.elements;
+  const status = document.querySelector('#status');
+  if (end.value < start.value || !reason.value.trim()) {
+    status.textContent = 'Check the date range and enter a reason.';
+    return;
+  }
+  const entry = document.createElement('li');
+  entry.textContent = kind.value + ' | ' + start.value + ' to ' + end.value + ' | Pending';
+  document.querySelector('#history').prepend(entry);
+  status.textContent = 'Request submitted for faculty review.';
+  form.reset();
+});
+</script></html>
